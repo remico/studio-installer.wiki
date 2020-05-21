@@ -1,4 +1,3 @@
-# studio-installer wiki
 
 ### Possible partitioning schemes
 - plain partition formatted non-encrypted (/dev/sda1):
