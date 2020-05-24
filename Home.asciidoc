@@ -1,42 +1,15 @@
+The tool's working cycle consists of several stages:
 
-### Possible partitioning schemes
------
-@ plain partition formatted non-encrypted (/dev/sda1):
--------------------------------------------
-|   /dev/sda1   |   ...   |   /dev/sdaN   |
--------------------------------------------
-|                /dev/sda                 |
--------------------------------------------
-
-
-@ container encrypted (/dev/sda2) => plain partition (/dev/mapper/crypt_xxx):
---------------------------------------------------------------------------------------------
-| /dev/sda1  |  /dev/mapper/crypt_xxx (ext4)   |   ...   |   /dev/mapper/crypt_nnn (ext4)  |
-|  (/boot)   -------------------------------------------------------------------------------
-|            |         /dev/sda2 (LUKS)        |   ...   |          /dev/sdN (LUKS)        |
---------------------------------------------------------------------------------------------
-|                                   /dev/sda                                               |
---------------------------------------------------------------------------------------------
-
-
-@ container lvm (/dev/sda2) => [plain partitions] (/dev/mapper/vg-xxx):
--------------------------------------------------------------------------------------------------
-|  /dev/mapper/crypt_xxx (ext4)  |  /dev/mapper/vg-xxx (ext4)  |   ...   |  /dev/mapper/vg-swap |
--------------------------------------------------------------------------------------------------
-|  /dev/sda1 (LUKS)              |              /dev/sda2  (LVM VG)                             |
--------------------------------------------------------------------------------------------------
-|                                        /dev/sda                                               |
--------------------------------------------------------------------------------------------------
-
-
-@ container encrypted (/dev/sda2) => container lvm (/dev/mapper/crypt_lvm) => [plain partitions] (/dev/mapper/vg-xxx):
---------------------------------------------------------------------------------------------
-|               |   /dev/mapper/vg-xxx  (ext4)   |   ...   |  /dev/mapper/vg-swap  (swap)  |
-|               ----------------------------------------------------------------------------
-|   /dev/sda1   |                            /dev/mapper/crypt_lvm  (LVM VG)               |
-|     (EFI)     ----------------------------------------------------------------------------
-|               |                              /dev/sda2  (LUKS)                           |
---------------------------------------------------------------------------------------------
-|                                        /dev/sda                                          |
---------------------------------------------------------------------------------------------
------
+- Prepare partitions:
+* process a defined partitioning scheme
+* cleanup space
+* create partitions
+* [optionally] encrypt and format partitions, setup LVM
+- Depending on the partitioning scheme, run background bash scripts instructing `partman` how to deal with the partitions
+- Set pre-configured values from the preseeding file
+- Run the OS installer (`ubiquity` at the moment)
+- Run post-installation actions:
+* configure encryption and LVM systems (if there are any LUKS and/or LVM devices in the system)
+* rebuild initrd
+* configure and install bootloader
+* some extra actions, e.g. install additional packages, setup user settings, etc
